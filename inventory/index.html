@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="bold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Inventory Tracker for Small Business · Kubi Tools</title>
+<meta name="description" content="Free, no-signup inventory tracker for small businesses. Track stock, get low-stock alerts, log stock in/out, import/export CSV. Your data stays on your device.">
+<style>
+:root{--r:12px;--font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[data-theme=bold]{--bg:#0f172a;--panel:#1e293b;--panel2:#273449;--ink:#f1f5f9;--muted:#94a3b8;--line:#334155;--accent:#facc15;--accentInk:#0f172a;--bad:#f87171;--badBg:#3f1d1d;--good:#4ade80;--goodBg:#14321f}
+[data-theme=ledger]{--bg:#f6f1e7;--panel:#fffdf8;--panel2:#f1eadb;--ink:#1c1917;--muted:#6b645a;--line:#ddd3c0;--accent:#1c1917;--accentInk:#facc15;--bad:#b42318;--badBg:#fde8e6;--good:#166534;--goodBg:#e3f2e6;--font:"Georgia",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--accent);color:var(--accentInk);display:grid;place-items:center;font-weight:800;font-size:20px}
+h1{font-size:22px;margin:0;line-height:1.1}
+.sub{color:var(--muted);font-size:13px}
+.grow{flex:1}
+.btn{border:1px solid var(--line);background:var(--panel);padding:9px 14px;border-radius:var(--r);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.pri{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:700}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.icon{padding:5px 0;width:34px;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.card .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.card .v{font-size:26px;font-weight:800;margin-top:4px}
+.card.alert .v{color:var(--bad)}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.tab.on{background:var(--accent);color:var(--accentInk);border-color:var(--accent);font-weight:700}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar input[type=search]{flex:1;min-width:180px}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px}
+label.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:var(--panel2);cursor:pointer;user-select:none}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.qty{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.qty b{min-width:44px;text-align:center;font-size:16px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.low{background:var(--badBg);color:var(--bad)}
+.pill.ok{background:var(--goodBg);color:var(--good)}
+.pill.out{background:var(--bad);color:#fff}
+.nm{font-weight:700}
+.tap{cursor:pointer}
+.tap:hover .nm{text-decoration:underline}
+.meta{color:var(--muted);font-size:12px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty .btn{margin:6px}
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:0;width:min(560px,94vw)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dh{padding:16px 18px;border-bottom:1px solid var(--line);font-weight:800;font-size:17px}
+.db{padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.db .full{grid-column:1/-1}
+.db label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.db label input,.db label select,.db label textarea{color:var(--ink);font-size:15px}
+.df{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+.df .grow{flex:1}
+.danger{color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{margin-top:28px;color:var(--muted);font-size:13px;text-align:center;line-height:1.7}
+footer a{color:inherit}
+.private{display:inline-flex;gap:6px;align-items:center;font-size:12px;color:var(--good);background:var(--goodBg);padding:3px 10px;border-radius:999px}
+video#cam{width:100%;border-radius:var(--r);background:#000}
+.hide{display:none!important}
+@media (max-width:760px){
+ .cards{grid-template-columns:1fr 1fr}
+ .hm,.act{display:none}
+ .bar input[type=search]{flex-basis:100%}
+ .bar .btn{padding:7px 10px;font-size:13px}
+ .qty{gap:4px}
+ .qty b{min-width:30px}
+ th,td{padding:9px 8px}
+ .card .v{font-size:21px}
+ .db{grid-template-columns:1fr}
+}
+@media print{
+ header .btn,.tabs,.bar,.cards,footer,.noprint{display:none!important}
+ body{background:#fff;color:#000}
+ .tbl{border:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div class="logo">K</div>
+ <div class="grow">
+  <h1 id="bizName">My Inventory</h1>
+  <div class="sub">Free inventory tracker · <span class="private">🔒 Data stays on this device</span></div>
+ </div>
+ <button class="btn" id="btnTheme" title="Switch look">☀ Ledger</button>
+ <button class="btn" id="btnSettings">⚙ Settings</button>
+ <button class="btn pri" id="btnAdd">+ Add item</button>
+</header>
+
+<section class="cards">
+ <div class="card"><div class="k">Items</div><div class="v" id="cItems">0</div></div>
+ <div class="card"><div class="k">Units in stock</div><div class="v" id="cUnits">0</div></div>
+ <div class="card"><div class="k">Stock value (cost)</div><div class="v" id="cValue">0</div></div>
+ <div class="card alert"><div class="k">Low / out of stock</div><div class="v" id="cLow">0</div></div>
+</section>
+
+<div class="tabs">
+ <button class="tab on" data-tab="stock">Stock</button>
+ <button class="tab" data-tab="reorder">Reorder list <span id="tLow"></span></button>
+ <button class="tab" data-tab="history">History</button>
+</div>
+
+<div id="pStock">
+ <div class="bar">
+  <input type="search" id="q" placeholder="Search name, SKU, location…">
+  <select id="fCat"><option value="">All categories</option></select>
+  <label class="chk"><input type="checkbox" id="fLow"> Low stock only</label>
+  <button class="btn" id="btnScan" title="Scan a barcode">📷 Scan</button>
+  <button class="btn" id="btnExport">⬇ Export CSV</button>
+  <button class="btn" id="btnImport">⬆ Import CSV</button>
+ </div>
+ <div class="tbl"><table>
+  <thead><tr>
+   <th data-sort="name">Item</th>
+   <th data-sort="category" class="hm">Category</th>
+   <th data-sort="location" class="hm">Location</th>
+   <th data-sort="qty" class="num">In stock</th>
+   <th data-sort="reorder" class="num hm">Reorder at</th>
+   <th data-sort="status">Status</th>
+   <th class="num hm">Value</th>
+   <th class="act"></th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+ </table>
+ <div class="empty hide" id="empty">
+  <p><b>No items yet.</b><br>Add your first product, import a CSV, or load sample data to try it out.</p>
+  <button class="btn pri" id="btnAdd2">+ Add item</button>
+  <button class="btn" id="btnSample">Load sample data</button>
+ </div>
+ </div>
+</div>
+
+<div id="pReorder" class="hide">
+ <div class="bar noprint">
+  <div class="grow sub">Items at or below their reorder level. Suggested order brings each back to 2× its reorder level.</div>
+  <button class="btn" id="btnPrint">🖨 Print / Save PDF</button>
+  <button class="btn" id="btnReorderCsv">⬇ CSV</button>
+ </div>
+ <div class="tbl"><table>
+  <thead><tr><th>Item</th><th class="hm">Supplier</th><th class="num">In stock</th><th class="num">Reorder at</th><th class="num">Suggested order</th></tr></thead>
+  <tbody id="rRows"></tbody>
+ </table>
+ <div class="empty hide" id="rEmpty">🎉 Nothing to reorder. Everything is above its reorder level.</div>
+ </div>
+</div>
+
+<div id="pHistory" class="hide">
+ <div class="bar"><div class="grow sub">Every stock in/out, newest first.</div><button class="btn" id="btnHistCsv">⬇ CSV</button></div>
+ <div class="tbl"><table>
+  <thead><tr><th>When</th><th>Item</th><th class="num">Change</th><th class="num">After</th><th class="hm">Note</th></tr></thead>
+  <tbody id="hRows"></tbody>
+ </table>
+ <div class="empty hide" id="hEmpty">No stock movements yet.</div>
+ </div>
+</div>
+
+<footer>
+ Made by <b>Kubi</b> · <a href="https://www.youtube.com/@Kubi_builds_4u" target="_blank" rel="noopener">kubi_builds_4u on YouTube</a> — watch how it works.<br>
+ No signup, no server: everything is saved in this browser. Use <b>Settings → Backup</b> to keep a copy or move to another device.
+</footer>
+</div>
+
+<!-- Item dialog -->
+<dialog id="dItem"><form method="dialog" id="fItem">
+ <div class="dh" id="dItemTitle">Add item</div>
+ <div class="db">
+  <label class="full">Item name *<input name="name" required maxlength="120" placeholder="e.g. Basmati rice 5kg"></label>
+  <label>SKU / barcode<input name="sku" maxlength="60"></label>
+  <label>Category<input name="category" list="cats" maxlength="60"></label>
+  <label>Quantity in stock<input name="qty" type="number" step="any" value="0"></label>
+  <label>Unit<input name="unit" maxlength="20" placeholder="pcs, kg, box"></label>
+  <label>Reorder when at or below<input name="reorder" type="number" step="any" min="0" value="5"></label>
+  <label>Location<input name="location" maxlength="60" placeholder="Shelf A2"></label>
+  <label>Cost price (each)<input name="cost" type="number" step="any" min="0"></label>
+  <label>Selling price (each)<input name="price" type="number" step="any" min="0"></label>
+  <label class="full">Supplier<input name="supplier" maxlength="80"></label>
+  <label class="full">Notes<textarea name="notes" rows="2" maxlength="500"></textarea></label>
+ </div>
+ <div class="df">
+  <button type="button" class="btn danger hide" id="btnDel">Delete</button>
+  <span class="grow"></span>
+  <button type="button" class="btn" data-close>Cancel</button>
+  <button class="btn pri" value="save">Save</button>
+ </div>
+</form></dialog>
+<datalist id="cats"></datalist>
+
+<!-- Move dialog -->
+<dialog id="dMove"><form method="dialog" id="fMove">
+ <div class="dh" id="dMoveTitle">Stock in / out</div>
+ <div class="db">
+  <label>Type<select name="dir"><option value="in">Stock in (received)</option><option value="out">Stock out (sold / used)</option><option value="set">Set exact count</option></select></label>
+  <label>Quantity<input name="n" type="number" step="any" min="0" required value="1"></label>
+  <label class="full">Note (optional)<input name="note" maxlength="120" placeholder="e.g. Invoice #204, sold to walk-in"></label>
+ </div>
+ <div class="df"><button type="button" class="btn" id="btnMoveEdit">✎ Edit item</button><span class="grow"></span><button type="button" class="btn" data-close>Cancel</button><button class="btn pri" value="save">Save</button></div>
+</form></dialog>
+
+<!-- Settings dialog -->
+<dialog id="dSet"><form method="dialog" id="fSet">
+ <div class="dh">Settings</div>
+ <div class="db">
+  <label class="full">Business name<input name="biz" maxlength="60"></label>
+  <label>Currency symbol<input name="cur" maxlength="4"></label>
+  <label>Look<select name="theme"><option value="bold">Kubi Bold</option><option value="ledger">Ledger</option></select></label>
+  <div class="full sub">Backup saves everything (items + history) to a file. Restore replaces what's here with a backup.</div>
+  <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
+   <button type="button" class="btn" id="btnBackup">💾 Backup</button>
+   <button type="button" class="btn" id="btnRestore">♻ Restore</button>
+   <button type="button" class="btn danger" id="btnWipe">Delete all data</button>
+  </div>
+ </div>
+ <div class="df"><span class="grow"></span><button type="button" class="btn" data-close>Close</button><button class="btn pri" value="save">Save</button></div>
+</form></dialog>
+
+<!-- Scan dialog -->
+<dialog id="dScan"><div class="dh">Scan a barcode</div>
+ <div class="db"><div class="full"><video id="cam" playsinline muted></video><p class="sub" id="scanMsg">Point the camera at a barcode.</p></div></div>
+ <div class="df"><span class="grow"></span><button type="button" class="btn" id="btnScanClose">Close</button></div>
+</dialog>
+
+<input type="file" id="fileCsv" accept=".csv,text/csv" class="hide">
+<input type="file" id="fileJson" accept=".json,application/json" class="hide">
+<div class="toast" id="toast"></div>
+
+<script>
+(()=>{
+const KEY='kubi_inventory_v1';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let S={items:[],moves:[],settings:{biz:'My Inventory',cur:'₹',theme:'bold'}};
+let mem=false;
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);S={items:d.items||[],moves:d.moves||[],settings:Object.assign(S.settings,d.settings||{})}}}catch(e){mem=true}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!mem){mem=true;toast('Could not save in this browser — use Backup to keep your data')}}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const fmtN=n=>(Math.round(n*100)/100).toLocaleString();
+const money=n=>S.settings.cur+(Math.round(n*100)/100).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function status(i){if(i.qty<=0)return 'out';if(i.qty<=i.reorder)return 'low';return 'ok'}
+const LABEL={out:'Out of stock',low:'Low',ok:'OK'};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+let sortKey='name',sortDir=1,tab='stock';
+function render(){
+ if(!['bold','ledger'].includes(S.settings.theme))S.settings.theme='bold';
+ document.documentElement.dataset.theme=S.settings.theme;
+ $('#btnTheme').textContent=S.settings.theme==='bold'?'☀ Ledger':'🌙 Kubi Bold';
+ $('#bizName').textContent=S.settings.biz||'My Inventory';
+ const items=S.items;
+ $('#cItems').textContent=items.length;
+ $('#cUnits').textContent=fmtN(items.reduce((a,i)=>a+Math.max(0,i.qty),0));
+ $('#cValue').textContent=money(items.reduce((a,i)=>a+Math.max(0,i.qty)*num(i.cost),0));
+ const lows=items.filter(i=>status(i)!=='ok');
+ $('#cLow').textContent=lows.length;
+ $('#tLow').textContent=lows.length?`(${lows.length})`:'';
+ const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort();
+ const fc=$('#fCat'),cv=fc.value;
+ fc.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');fc.value=cats.includes(cv)?cv:'';
+ $('#cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+ // stock
+ const q=$('#q').value.trim().toLowerCase(),cat=fc.value,lo=$('#fLow').checked;
+ let list=items.filter(i=>(!q||[i.name,i.sku,i.location,i.category,i.supplier].join(' ').toLowerCase().includes(q))&&(!cat||i.category===cat)&&(!lo||status(i)!=='ok'));
+ const rank={out:0,low:1,ok:2};
+ list.sort((a,b)=>{let x=sortKey==='status'?rank[status(a)]:a[sortKey],y=sortKey==='status'?rank[status(b)]:b[sortKey];if(typeof x==='string'||typeof y==='string'){x=String(x||'').toLowerCase();y=String(y||'').toLowerCase()}return (x>y?1:x<y?-1:0)*sortDir});
+ $('#rows').innerHTML=list.map(i=>{const st=status(i);return `<tr data-id="${i.id}">
+  <td class="tap" data-act="move" title="Stock in/out"><div class="nm">${esc(i.name)}</div><div class="meta">${esc([i.sku,i.unit].filter(Boolean).join(' · '))}</div></td>
+  <td class="hm">${esc(i.category)}</td><td class="hm">${esc(i.location)}</td>
+  <td class="num"><div class="qty"><button class="btn icon sm" data-act="dec" title="Remove 1">−</button><b>${fmtN(i.qty)}</b><button class="btn icon sm" data-act="inc" title="Add 1">+</button></div></td>
+  <td class="num hm">${fmtN(i.reorder)}</td>
+  <td><span class="pill ${st}">${LABEL[st]}</span></td>
+  <td class="num hm">${i.cost?money(Math.max(0,i.qty)*num(i.cost)):'—'}</td>
+  <td class="num act" style="white-space:nowrap"><button class="btn sm" data-act="move">In/Out</button> <button class="btn sm" data-act="edit">Edit</button></td></tr>`}).join('');
+ $('#empty').classList.toggle('hide',items.length>0);
+ if(items.length&&!list.length)$('#rows').innerHTML='<tr><td colspan="8" class="empty">No items match your search.</td></tr>';
+ // reorder
+ $('#rRows').innerHTML=lows.sort((a,b)=>a.qty-b.qty).map(i=>{const sug=Math.max(1,Math.ceil(Math.max(i.reorder*2,1)-i.qty));return `<tr><td><div class="nm">${esc(i.name)}</div><div class="meta">${esc(i.sku)}</div></td><td class="hm">${esc(i.supplier)}</td><td class="num">${fmtN(i.qty)}</td><td class="num">${fmtN(i.reorder)}</td><td class="num"><b>${fmtN(sug)} ${esc(i.unit)}</b></td></tr>`}).join('');
+ $('#rEmpty').classList.toggle('hide',lows.length>0);
+ // history
+ const byId=Object.fromEntries(items.map(i=>[i.id,i.name]));
+ $('#hRows').innerHTML=S.moves.slice(-500).reverse().map(m=>`<tr><td>${new Date(m.t).toLocaleString()}</td><td>${esc(byId[m.item]||m.name||'(deleted)')}</td><td class="num" style="color:${m.d<0?'var(--bad)':'var(--good)'}">${m.d>0?'+':''}${fmtN(m.d)}</td><td class="num">${fmtN(m.after)}</td><td class="hm">${esc(m.note)}</td></tr>`).join('');
+ $('#hEmpty').classList.toggle('hide',S.moves.length>0);
+ $$('th[data-sort]').forEach(th=>th.textContent=th.textContent.replace(/ [▲▼]$/,'')+(th.dataset.sort===sortKey?(sortDir>0?' ▲':' ▼'):''));
+}
+function move(item,d,note){if(!d)return;item.qty=Math.round((item.qty+d)*1000)/1000;S.moves.push({t:Date.now(),item:item.id,name:item.name,d,after:item.qty,note:note||''});if(S.moves.length>5000)S.moves=S.moves.slice(-5000);save();render();
+ const st=status(item);if(d<0&&st!=='ok')toast(st==='out'?`${item.name} is out of stock`:`${item.name} is low — time to reorder`)}
+
+// dialogs
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+let editing=null;
+function openItem(it,prefill){editing=it||null;const f=$('#fItem');f.reset();$('#dItemTitle').textContent=it?'Edit item':'Add item';$('#btnDel').classList.toggle('hide',!it);
+ const src=it||Object.assign({qty:0,reorder:5},prefill||{});for(const el of f.elements)if(el.name&&src[el.name]!=null)el.value=src[el.name];
+ $('#dItem').showModal();f.elements.name.focus()}
+$('#fItem').addEventListener('submit',e=>{const f=e.target;if(e.submitter?.value!=='save')return;const v=Object.fromEntries(new FormData(f));
+ const name=v.name.trim();if(!name){e.preventDefault();return}
+ const data={name,sku:v.sku.trim(),category:v.category.trim(),unit:v.unit.trim(),location:v.location.trim(),supplier:v.supplier.trim(),notes:v.notes.trim(),reorder:num(v.reorder),cost:v.cost===''?'':num(v.cost),price:v.price===''?'':num(v.price)};
+ const q=num(v.qty);
+ if(editing){const d=q-editing.qty;Object.assign(editing,data);if(d)move(editing,d,'Edited count');else{save();render()}toast('Saved')}
+ else{const it=Object.assign({id:uid(),qty:0,created:Date.now()},data);S.items.push(it);if(q)move(it,q,'Opening stock');else{save();render()}toast('Item added')}});
+$('#btnDel').onclick=()=>{if(!editing||!confirm(`Delete "${editing.name}"? Its history stays.`))return;S.items=S.items.filter(i=>i!==editing);save();render();$('#dItem').close();toast('Deleted')};
+let moving=null;
+function openMove(it){moving=it;const f=$('#fMove');f.reset();$('#dMoveTitle').textContent=`${it.name} — now ${fmtN(it.qty)} ${it.unit||''}`;$('#dMove').showModal();f.elements.n.select()}
+$('#fMove').addEventListener('submit',e=>{if(e.submitter?.value!=='save'||!moving)return;const v=Object.fromEntries(new FormData(e.target));const n=num(v.n);
+ const d=v.dir==='in'?n:v.dir==='out'?-n:n-moving.qty;move(moving,d,v.note.trim()||({in:'Stock in',out:'Stock out',set:'Stock count'}[v.dir]))});
+$('#rows').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const it=S.items.find(i=>i.id===b.closest('tr').dataset.id);if(!it)return;
+ ({inc:()=>move(it,1,'+1'),dec:()=>move(it,-1,'−1'),move:()=>openMove(it),edit:()=>openItem(it)})[b.dataset.act]()};
+$('#btnMoveEdit').onclick=()=>{const it=moving;$('#dMove').close();if(it)openItem(it)};
+$('#btnAdd').onclick=$('#btnAdd2').onclick=()=>openItem();
+$$('th[data-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.sort;sortDir=k===sortKey?-sortDir:1;sortKey=k;render()});
+['#q','#fCat','#fLow'].forEach(s=>$(s).addEventListener('input',render));
+$$('.tab').forEach(t=>t.onclick=()=>{tab=t.dataset.tab;$$('.tab').forEach(x=>x.classList.toggle('on',x===t));['stock','reorder','history'].forEach(p=>$('#p'+p[0].toUpperCase()+p.slice(1)).classList.toggle('hide',p!==tab))});
+
+// settings
+$('#btnTheme').onclick=()=>{S.settings.theme=S.settings.theme==='bold'?'ledger':'bold';save();render()};
+$('#btnSettings').onclick=()=>{const f=$('#fSet');f.elements.biz.value=S.settings.biz;f.elements.cur.value=S.settings.cur;f.elements.theme.value=S.settings.theme;$('#dSet').showModal()};
+$('#fSet').elements.theme.oninput=e=>document.documentElement.dataset.theme=e.target.value;
+$('#fSet').addEventListener('submit',e=>{if(e.submitter?.value!=='save')return;const f=e.target;S.settings.biz=f.elements.biz.value.trim()||'My Inventory';S.settings.cur=f.elements.cur.value;S.settings.theme=f.elements.theme.value;save();render();toast('Settings saved')});
+$('#dSet').addEventListener('close',()=>document.documentElement.dataset.theme=S.settings.theme);
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const today=()=>new Date().toISOString().slice(0,10);
+$('#btnBackup').onclick=()=>{download(`inventory-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');toast('Backup downloaded')};
+$('#btnRestore').onclick=()=>$('#fileJson').click();
+$('#fileJson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;if(!confirm(`Replace current data with this backup (${d.items.length} items)?`))return;S={items:d.items,moves:d.moves||[],settings:Object.assign({biz:'My Inventory',cur:'₹',theme:'bold'},d.settings||{})};save();render();$('#dSet').close();toast('Backup restored')}catch(_){alert('That file is not an inventory backup.')}};
+$('#btnWipe').onclick=()=>{if(!confirm('Delete ALL items and history from this browser? Download a backup first if unsure.'))return;S.items=[];S.moves=[];save();render();$('#dSet').close();toast('All data deleted')};
+
+// CSV
+const COLS=['name','sku','category','qty','unit','reorder','location','cost','price','supplier','notes'];
+const csvCell=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const toCsv=(head,rows)=>[head,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+function parseCsv(t){const rows=[];let r=[],c='',q=false;t=t.replace(/^﻿/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}if(c!==''||r.length){r.push(c);rows.push(r)}return rows.filter(x=>x.some(v=>v.trim()!==''))}
+$('#btnExport').onclick=()=>{download(`inventory-${today()}.csv`,'﻿'+toCsv(COLS,S.items.map(i=>COLS.map(k=>i[k]))),'text/csv');toast('CSV downloaded')};
+$('#btnReorderCsv').onclick=()=>{const l=S.items.filter(i=>status(i)!=='ok');download(`reorder-${today()}.csv`,'﻿'+toCsv(['name','sku','supplier','in_stock','reorder_at','suggested_order','unit'],l.map(i=>[i.name,i.sku,i.supplier,i.qty,i.reorder,Math.max(1,Math.ceil(Math.max(i.reorder*2,1)-i.qty)),i.unit])),'text/csv')};
+$('#btnHistCsv').onclick=()=>{const byId=Object.fromEntries(S.items.map(i=>[i.id,i.name]));download(`stock-history-${today()}.csv`,'﻿'+toCsv(['date','item','change','after','note'],S.moves.map(m=>[new Date(m.t).toISOString(),byId[m.item]||m.name,m.d,m.after,m.note])),'text/csv')};
+$('#btnImport').onclick=()=>$('#fileCsv').click();
+const ALIAS={name:['name','item','item name','product','product name','title','description'],sku:['sku','barcode','code','item code','product code','upc','ean'],category:['category','type','group'],qty:['qty','quantity','stock','in stock','on hand','count','units'],unit:['unit','uom'],reorder:['reorder','reorder level','reorder at','min','minimum','min stock','reorder point'],location:['location','shelf','bin','warehouse'],cost:['cost','cost price','purchase price','buy price','unit cost'],price:['price','selling price','sale price','mrp','retail price'],supplier:['supplier','vendor'],notes:['notes','note','remarks']};
+$('#fileCsv').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rows=parseCsv(await f.text());if(rows.length<2){alert('That CSV has no data rows.');return}
+ const head=rows[0].map(h=>h.trim().toLowerCase());const idx={};for(const k in ALIAS){const j=head.findIndex(h=>ALIAS[k].includes(h));if(j>=0)idx[k]=j}
+ if(idx.name==null){alert('Could not find a name column. Use a header like "name", "item" or "product".');return}
+ let added=0,updated=0;for(const r of rows.slice(1)){const g=k=>idx[k]!=null?(r[idx[k]]||'').trim().replace(/^'(?=[=+\-@])/,''):'';const name=g('name');if(!name)continue;
+  const sku=g('sku');let it=S.items.find(i=>sku?i.sku===sku:i.name.toLowerCase()===name.toLowerCase());
+  const data={name,sku,category:g('category'),unit:g('unit'),location:g('location'),supplier:g('supplier'),notes:g('notes'),cost:g('cost')===''?'':num(g('cost').replace(/[^0-9.\-]/g,'')),price:g('price')===''?'':num(g('price').replace(/[^0-9.\-]/g,''))};
+  if(idx.reorder!=null)data.reorder=num(g('reorder'));const q=idx.qty!=null?num(g('qty').replace(/[^0-9.\-]/g,'')):null;
+  if(it){for(const k in data)if(data[k]!==''||k==='name')it[k]=data[k];if(q!=null&&q!==it.qty)move(it,q-it.qty,'CSV import');updated++}
+  else{it=Object.assign({id:uid(),qty:0,reorder:5,created:Date.now()},data);S.items.push(it);if(q)move(it,q,'CSV import');added++}}
+ save();render();toast(`Imported: ${added} new, ${updated} updated`)};
+$('#btnPrint').onclick=()=>window.print();
+
+// sample
+$('#btnSample').onclick=()=>{const s=[['Basmati Rice 5kg','RICE-5','Grocery',14,'bag',10,'Shelf A1',320,399,'Sri Lakshmi Traders'],['Sunflower Oil 1L','OIL-1','Grocery',4,'bottle',12,'Shelf A2',118,145,'Sri Lakshmi Traders'],['Toor Dal 1kg','DAL-1','Grocery',0,'pack',8,'Shelf A3',135,165,'Sri Lakshmi Traders'],['Bath Soap (pack of 4)','SOAP-4','Personal care',22,'pack',6,'Shelf B1',150,190,'Metro Wholesale'],['Notebook A4 200pg','NB-A4','Stationery',35,'pcs',15,'Shelf C1',48,70,'Bharat Stationers'],['Ballpoint Pen Blue','PEN-B','Stationery',9,'box',10,'Shelf C2',95,130,'Bharat Stationers'],['Dish Wash Liquid 500ml','DW-500','Cleaning',11,'bottle',5,'Shelf B3',85,110,'Metro Wholesale']];
+ for(const [name,sku,category,qty,unit,reorder,location,cost,price,supplier] of s){const it={id:uid(),name,sku,category,qty:0,unit,reorder,location,cost,price,supplier,notes:'',created:Date.now()};S.items.push(it);move(it,qty,'Opening stock')}toast('Sample data loaded')};
+
+// barcode
+let stream=null,scanning=false;
+if(!('BarcodeDetector' in window))$('#btnScan').classList.add('hide');
+$('#btnScan').onclick=async()=>{const v=$('#cam');try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}catch(e){alert('Camera not available. You can type the code in Search instead.');return}
+ v.srcObject=stream;await v.play();$('#dScan').showModal();scanning=true;const det=new BarcodeDetector();
+ const loop=async()=>{if(!scanning)return;try{const r=await det.detect(v);if(r.length){const code=r[0].rawValue;stopScan();$('#dScan').close();const it=S.items.find(i=>i.sku===code);if(it)openMove(it);else{toast('New barcode — add it as an item');openItem(null,{sku:code})}return}}catch(_){}requestAnimationFrame(loop)};loop()};
+function stopScan(){scanning=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+$('#btnScanClose').onclick=()=>{stopScan();$('#dScan').close()};$('#dScan').addEventListener('close',stopScan);
+
+load();render();
+if(mem)toast('This browser blocks storage — use Backup to keep your data');
+})();
+</script>
+</body>
+</html>
